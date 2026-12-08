@@ -1,20 +1,24 @@
 // Recompute Small Print's record chain from the public API: every link and every chain hash, the entries hash of
-// every day whose lines are kept, and the newest row's Ed25519 signature. A day whose lines were not kept is printed
-// as "n/a", never as a pass. Exit 0 only when everything that can be checked passed.
+// every day whose lines are kept, each row's Ed25519 signature, and each row's second signature, ML-DSA-65, where the
+// row has one. A day whose lines were not kept is printed as "n/a", never as a pass. Exit 0 only when everything
+// that can be checked passed.
 // No dependencies beyond Node 18+. Usage: node verify-chain.mjs [https://smallprint.dev]
+// The second signature needs Node 24.6 or newer built with OpenSSL 3.5 or newer; an older Node prints "n/a" for it.
 // Method, as the API prints it: entries_hash = sha256 of the lines "canonical_name<TAB>version<TAB>content_hash<LF>"
 // sorted by name then version, as UTF-8 bytes; chain_hash = sha256 of prev_hash + LF + day + LF + through_at + LF +
-// entries_hash; the first prev_hash is 64 zeros; signature = Ed25519 over the UTF-8 bytes of chain_hash, base64.
+// entries_hash; the first prev_hash is 64 zeros; signature = Ed25519 over the UTF-8 bytes of chain_hash, base64;
+// signaturePq = ML-DSA-65 (NIST FIPS 204) over the same bytes, base64, on each row that has one.
 // One version instead of every row: node verify-chain.mjs [https://smallprint.dev] npm:@scope/name@1.2.3
-// That fetches the version's receipt, the one day that kept its line, the row index and the key: four requests. It
-// checks that the kept line is among the day's lines, that the day's entries_hash recomputes from them, that the row's
-// chain_hash recomputes and links forward to the newest row, and that the row's signature verifies.
+// That fetches the version's receipt, the one day that kept its line, the row index and the key: four requests, and a
+// fifth for the second key when the row has a second signature. It checks that the kept line is among the day's lines,
+// that the day's entries_hash recomputes from them, that the row's chain_hash recomputes and links forward to the
+// newest row, and that the row's signature verifies, and its second signature where it has one.
 import { createHash, createPublicKey, verify } from "node:crypto";
 
 const args = process.argv.slice(2);
 const one = args.find((a) => /^[a-z0-9-]+:.+@[^@]+$/.test(a));
 const base = (args.find((a) => a !== one) ?? "https://smallprint.dev").replace(/\/$/, "");
-const ua = { headers: { "user-agent": "smallprint-verify-chain/2 (+https://smallprint.dev)" } };
+const ua = { headers: { "user-agent": "smallprint-verify-chain/3 (+https://smallprint.dev)" } };
 const sha256 = (s) => createHash("sha256").update(s, "utf8").digest("hex");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // the day address allows one reader 60 requests in ten minutes; past that it answers 429 and this waits, so a long
@@ -31,6 +35,35 @@ const bytes = (a, b) => Buffer.compare(Buffer.from(a, "utf8"), Buffer.from(b, "u
 const lineOf = (l) => `${l.canonicalName}\t${l.version}\t${l.contentHash}\n`;
 const entriesOf = (lines) => sha256([...lines].sort((a, b) => bytes(a.canonicalName, b.canonicalName) || bytes(a.version, b.version)).map(lineOf).join(""));
 const chainHashOf = (r) => sha256(`${r.prevHash}\n${r.day}\n${r.throughAt}\n${r.entriesHash}`);
+
+// The second public key is fetched once, and only when a row has a second signature. A Node that cannot read an
+// ML-DSA-65 key gets { na }, which is printed as "n/a" and is never a pass; any other trouble with the key is a FAIL.
+let pq;
+async function pqKey() {
+  if (pq) return pq;
+  const res = await get("/.well-known/smallprint-chain-key-mldsa65.pub");
+  if (!res.ok) return (pq = { fail: `the second public key could not be read (HTTP ${res.status})` });
+  const pem = await res.text();
+  try {
+    const key = createPublicKey(pem);
+    return (pq = key.asymmetricKeyType === "ml-dsa-65" ? { key } : { fail: `the second public key is of the kind ${key.asymmetricKeyType}, not ml-dsa-65` });
+  } catch (e) {
+    const [maj, min] = process.versions.node.split(".").map(Number);
+    const [omaj, omin] = (process.versions.openssl ?? "0.0").split(".").map(Number);
+    const old = maj < 24 || (maj === 24 && min < 6) || omaj < 3 || (omaj === 3 && omin < 5);
+    return (pq = old ? { na: `this Node (${process.version}, OpenSSL ${process.versions.openssl ?? "unknown"}) cannot read an ML-DSA-65 key; Node 24.6 or newer built with OpenSSL 3.5 or newer can` } : { fail: `the second public key could not be read: ${e.message}` });
+  }
+}
+/** Checks one row's second signature. true: it verifies; false: it does not (a FAIL); null: this Node cannot check it. */
+async function checkPq(r, say, text = `${r.day}: ML-DSA-65 signature verifies against the published second key`) {
+  const k = await pqKey();
+  if (k.na) return null;
+  if (k.fail) { say(false, `${r.day}: ${k.fail}`); return false; }
+  let good;
+  try { good = verify(null, Buffer.from(r.chainHash, "utf8"), k.key, Buffer.from(r.signaturePq, "base64")); } catch { good = false; }
+  say(good, text);
+  return good;
+}
 
 if (one) {
   // registry:name@version: the receipt names the row that kept the line, the day serves the lines, the index links it forward
@@ -63,6 +96,12 @@ if (one) {
     if (day.row.signature) say(verify(null, Buffer.from(day.row.chainHash, "utf8"), key, Buffer.from(day.row.signature, "base64")), `${receipt.chain.day}: Ed25519 signature verifies against the published key`);
     else console.log(`n/a  ${receipt.chain.day}: the row carries no signature`);
   } catch (e) { say(false, `signature check could not run: ${e.message}`); }
+  // a row written before the second key existed has no second signature of its own; the newest row's second signature
+  // covers it through the links, because each chain_hash includes the chain_hash of the row before it
+  const newest = rows[rows.length - 1];
+  const pqRow = day.row.signaturePq ? day.row : linked > 0 && newest.signaturePq ? newest : null;
+  if (!pqRow) console.log(`n/a  ${receipt.chain.day}: neither this row nor the newest row carries a second signature (ML-DSA-65)`);
+  else if ((await checkPq(pqRow, say, pqRow === day.row ? undefined : `${newest.day}: this row has no second signature of its own; the ML-DSA-65 signature of the newest row, which it links forward to, verifies against the published second key`)) === null) console.log(`n/a  ${pqRow.day}: the ML-DSA-65 signature was not checked: ${pq.na}`);
   console.log("");
   console.log(ok ? `${canonicalName} ${version}: the record held this fingerprint on ${receipt.chain.day}, and the row that says so links to the newest row and verifies.` : "Something did not recompute; see FAIL above.");
   process.exit(ok ? 0 : 1);
@@ -114,9 +153,23 @@ try {
   say(false, `signature check could not run: ${e.message}`);
 }
 
+// the second signature: rows written before the second key existed have none, and from the first row that has one,
+// a row without one is printed as "n/a"
+const withPq = rows.filter((r) => r.signaturePq);
+let pqChecked = 0;
+if (withPq.length) {
+  for (const r of rows.filter((r) => r.day > withPq[0].day && !r.signaturePq)) console.log(`n/a  ${r.day}: the row carries no second signature (ML-DSA-65)`);
+  for (const r of withPq) {
+    const res = await checkPq(r, say);
+    if (res === null) { console.log(`n/a  ${withPq.length} row${withPq.length === 1 ? " carries" : "s carry"} a second signature (ML-DSA-65), not checked: ${pq.na}`); break; }
+    if (res) pqChecked++;
+  }
+}
+
 console.log("");
 if (ok) {
   console.log(`Every check that could be made passed: ${rows.length} rows link, ${rows[0].day} to ${last.day}; ${checked} of them had their entries_hash recomputed from kept lines.`);
+  if (pqChecked) console.log(`${pqChecked} row${pqChecked === 1 ? " carries" : "s carry"} a second signature, ML-DSA-65, from ${withPq[0].day} on, and ${pqChecked === 1 ? "it verifies" : "each verifies"}.`);
   if (notKept.length) console.log(`${notKept.length} of the rows were written before lines were kept (${notKept.join(", ")}): their chain hashes link, and their entries hashes cannot be recomputed by anyone.`);
 } else {
   console.log("Something did not recompute; see FAIL above.");
