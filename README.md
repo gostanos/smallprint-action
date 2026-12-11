@@ -9,7 +9,7 @@ Small Print keeps a record of the text that MCP servers, agent skills and plugin
 
 - **Get an email in the next daily brief after a change to something you use is graded high or critical.** Sign up with just your email address at https://smallprint.dev/start, from the watch box on any entry's page, or by typing it when `npx smallprint check` asks. Pin the servers and skills you use; by default the daily brief shows changes graded high or critical and high or critical advisories, by email or Discord, and choosing everything in settings brings every change. No password, and no credit card required.
 - **Check what your agents have installed**, free and with no account: `npx smallprint@1.6.1 check --no-upload` prints what it found and sends nothing; without the flag it asks before sending names and versions to get grades. Or paste a config file at https://smallprint.dev/check.
-- **Cost:** Small Print is free: there are no paid plans, no trial and no credit card. What an account gets is at https://smallprint.dev/pricing.
+- **Cost:** Small Print is free: there are no paid plans, no trial and no credit card. What an account gets is at https://smallprint.dev/start.
 - **New to this?** A step-by-step guide in plain words: https://smallprint.dev/guide
 
 The grading rules are printed at https://smallprint.dev/how-we-grade.

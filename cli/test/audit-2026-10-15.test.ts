@@ -25,7 +25,7 @@ const HELPER = read("packages/cli/report/smallprint-report.py");
 // which the README and the Action README both end their own sentence with.
 const FREE_LINE = "Small Print is free: there are no paid plans, no trial and no credit card.";
 const NO_PLANS = "there are no paid plans, no trial and no credit card.";
-const WHAT_AN_ACCOUNT_GETS = "What an account gets is at https://smallprint.dev/pricing.";
+const WHAT_AN_ACCOUNT_GETS = "What an account gets is at https://smallprint.dev/start.";
 const PRIVACY = "What each command sends, and when, is listed on the privacy page";
 
 describe("level four claims only what the root-owned copy gives", () => {
