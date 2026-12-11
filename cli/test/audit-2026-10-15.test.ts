@@ -5,7 +5,8 @@
  *   it where it was, and the site accepts a level-four report from any valid token, so only the copy is root-owned.
  * - The help named products in a category the site compares against.
  * - "Every account starts with 30 days of Pro": another spelling of a live account's mailbox starts on Free, and a deleted
- *   account's address gets a new trial, so the shared sentence says only that new accounts get the trial.
+ *   account's address gets a new trial, so the shared sentence said only that new accounts get the trial. Since decision
+ *   800 (10 Dec 2026) there is no trial and no paid plan: each surface says an account is free, and none offers a trial.
  * - What leaves the machine is listed in full on the privacy page; the README and the help say it briefly and link there.
  */
 import { readFileSync } from "node:fs";
@@ -20,7 +21,11 @@ const README = read("packages/cli/README.md");
 const MAIN = read("packages/cli/src/main.ts");
 const HELP = MAIN.slice(MAIN.indexOf("const HELP = `"), MAIN.indexOf("`;", MAIN.indexOf("const HELP = `")));
 const HELPER = read("packages/cli/report/smallprint-report.py");
-const TRIAL = "New accounts get 30 days of Pro, no credit card required.";
+// What an account costs, since decision 800: the site's sentence (FREE_LINE in apps/web/src/lib/offer.ts) and its tail,
+// which the README and the Action README both end their own sentence with.
+const FREE_LINE = "Small Print is free: there are no paid plans, no trial and no credit card.";
+const NO_PLANS = "there are no paid plans, no trial and no credit card.";
+const WHAT_AN_ACCOUNT_GETS = "What an account gets is at https://smallprint.dev/pricing.";
 const PRIVACY = "What each command sends, and when, is listed on the privacy page";
 
 describe("level four claims only what the root-owned copy gives", () => {
@@ -47,10 +52,18 @@ describe("the help names no product of a category the site compares against", ()
   });
 });
 
-describe("one sentence for the trial, one place for what is sent", () => {
-  it("the README, the sign-up question and the Action README say the trial the same way", () => {
-    for (const text of [README, MAIN, read("action/README.md")]) {
-      expect(text).toContain(TRIAL);
+describe("one sentence for what an account costs, one place for what is sent", () => {
+  it("the README, the sign-up question and the Action README all say an account is free and none names a trial or a price", () => {
+    const action = read("action/README.md");
+    // the site's own sentence is the one the Action README carries, and the README ends its sentence the same way
+    expect(read("apps/web/src/lib/offer.ts")).toContain(`export const FREE_LINE = "${FREE_LINE}";`);
+    expect(action).toContain(`- **Cost:** ${FREE_LINE} ${WHAT_AN_ACCOUNT_GETS}`);
+    expect(README).toContain(`An account is free: ${NO_PLANS} ${WHAT_AN_ACCOUNT_GETS}`);
+    expect(MAIN).toContain("Watch these in the daily brief? Type your email to start. An account is free and needs no credit card. Your address is sent with");
+    for (const text of [README, MAIN, action]) {
+      // no trial is offered, no plan is named and no price is stated; "no trial" is the only way the word appears
+      expect(text).not.toMatch(/30 days|days of Pro|\bPro\b|Free plan|free forever|free trial|trial ends|\$\d/i);
+      expect(text.match(/\btrials?\b/gi)?.length ?? 0).toBe(text.match(/\bno trial\b/gi)?.length ?? 0);
       expect(text).not.toMatch(/every account starts with 30 days|one trial per inbox/i);
     }
   });

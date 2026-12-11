@@ -1,6 +1,6 @@
 {
   "name": "smallprint",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": false,
   "description": "Small Print (MCP): see the MCP servers, skills and plugins your agents have installed, the advisories on record for them, and the changes on record to what they tell your agent.",
   "license": "MIT",

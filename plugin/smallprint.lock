@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "written": "2026-10-23T19:33:55.669Z",
+  "written": "2026-12-11T03:15:40.108Z",
   "scope": "project",
   "items": [
     {
@@ -9,8 +9,8 @@
       "name": "check",
       "canonicalName": null,
       "version": null,
-      "skillMdSha256": "511175d1ad0224ec9434a496d685f0f9d6b06d1400ca8de8685ac533c029e79c",
-      "treeSha256": "5d142a0e1707e74d5837aa14181f711ea5f0706a7f571b8153bedb3ff29470d7"
+      "skillMdSha256": "02b89c91591cd3009e6deaa76c818fa8f654e3eb90a69db05cccfa2eea7c92f6",
+      "treeSha256": "838d7f6f3000cc7305d603f2da5226666f5a0f5c34b8272df1e163994e37c74f"
     },
     {
       "kind": "agent-skill",
@@ -18,8 +18,8 @@
       "name": "gate",
       "canonicalName": null,
       "version": null,
-      "skillMdSha256": "0d5c4debc575395b394141907b9719e2b15bfca30babf659d8e06785d083ff30",
-      "treeSha256": "3c06303484502eca0df0b23b1bb6da0d050c27f828bfbf5a5d83102d12c415c6"
+      "skillMdSha256": "61b285d172adf8e7df712cd4d7557de81e3766a41e8c40730da76c3818da9a2e",
+      "treeSha256": "c286e379768a04c10e33a9b19509da89e88675c2324ff6728560f0f57a5838f6"
     },
     {
       "kind": "agent-skill",
@@ -27,8 +27,8 @@
       "name": "locked",
       "canonicalName": null,
       "version": null,
-      "skillMdSha256": "a72d82c922b54c28c7cd7f394acfdd5518f08fe084297e41b8734786f86d56aa",
-      "treeSha256": "7fe44dfb982cb9f0709c084e6d9928c89e422cea8b52a133059396199195bc96"
+      "skillMdSha256": "3769ffc27ddc6ddda472383dc6cf160e85d935c6babce2aea0043250f3a77eea",
+      "treeSha256": "58853abbac229d1c414566a112a0762787e8e534e6eec0d501f3c69300a1c57a"
     },
     {
       "kind": "mcp",

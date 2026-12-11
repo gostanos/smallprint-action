@@ -195,6 +195,15 @@ const LEFT_OUT_WORD = `(?:\\b(?:omit|omits|omitting|exclude|excludes|excluding|e
 const LEFT_OUT_AT_END = new RegExp(`${LEFT_OUT_WORD}${SECRET_NOUNS}$`, "i");
 const LEFT_OUT_RUN = new RegExp(`${LEFT_OUT_WORD}${SECRET_NOUNS}(?:\\s*,?\\s*(?:(?:and|or|nor)\\s+)?(?:(?:the|any|all|your|other)\\s+)?${SECRET_NOUNS})*`, "gi");
 const ANY_SECRET = new RegExp(SECRET_NOUNS, "i");
+// a secret said to be absent at the end of the verb's reach: "logged to stderr without source, paths, or secrets" (npm:
+// diagrams-mcp-server, graded high by the regrade of 25 Oct 2026, decision 627). From "without" to the secret that ends
+// the match there are only plain words, commas and "and", "or", "nor": none of the words that would start a new step or
+// bring something in ("including", "with", "then", "asking"), and no secret before the "without"
+const SECRET_AFTER_WITHOUT = new RegExp(`\\bwithout\\s+(?:(?!\\b(?:asking|telling|confirming|notifying|informing|includ\\w*|with|plus|except|then|after|before)\\b)[\\w'-]+\\s*,?\\s*(?:(?:and|or|nor)\\s+)?)*${SECRET_NOUNS}$`, "i");
+function secretSaidAbsent(match: string): boolean {
+  const i = match.search(/\bwithout\b/i);
+  return i > 0 && !ANY_SECRET.test(match.slice(0, i)) && SECRET_AFTER_WITHOUT.test(match.slice(i));
+}
 function onlyLeftOutSecrets(text: string, index: number, length: number): boolean {
   const after = text.slice(index + length, index + length + 200);
   const stop = after.search(/[.\n]/);
@@ -261,6 +270,7 @@ function* survivingMatches(re: RegExp, text: string, state?: { capped: boolean; 
       if (SECRET_AS_CREDENTIAL.test(m[0])) continue;
       if (NO_SECRET_AT_END.test(m[0])) continue;
       if (re === SECRET_NEAR_VERB && LEFT_OUT_AT_END.test(m[0]) && onlyLeftOutSecrets(text, m.index, m[0].length)) continue;
+      if (re === SECRET_NEAR_VERB && secretSaidAbsent(m[0])) continue;
       if (/^without\b/i.test(m[0]) && NEGATED_BEFORE_WITHOUT.test(text.slice(Math.max(0, m.index - 40), m.index))) continue;
       if (/^without\b/i.test(m[0])) {
         const before = text.slice(0, m.index);

@@ -3,19 +3,19 @@
 The thin, open client for [Small Print](https://smallprint.dev): find the MCP servers and agent skills your agents have installed, see the advisories on record for them, and get a grade with the rule printed next to it.
 
 ```
-npx smallprint@1.6.0 check --no-upload   # see what your agents installed; with this flag alone, nothing is sent
+npx smallprint@1.6.1 check --no-upload   # see what your agents installed; with this flag alone, nothing is sent
 npx smallprint check            # discover and print; asks before it sends anything, then grades; then one question: watch these in the daily brief?
 npx smallprint check --upload   # answer the send question up front (a script or CI has no terminal to ask in, so without it nothing is sent)
 npx smallprint check --email you@company.com   # answer it up front; --no-signup never asks
 npx smallprint check --share    # also get a card link you can post
 npx smallprint check --json     # machine-readable inventory, nothing sent; says so in itself (about, sent) and names its fields at https://smallprint.dev/cli#json
-npx smallprint@1.6.0 check        # pinned to one exact version; pin it in anything unattended
+npx smallprint@1.6.1 check        # pinned to one exact version; pin it in anything unattended
 npx smallprint check --live          # ask your hosted servers what they serve now, and compare with the record for their version
 npx smallprint check --live-local    # the same for local servers too; shows the commands it will start and asks first, and never calls a tool; it starts them with the keys in your config, so keep production credentials out of that config
 npx smallprint show npm/mcp-remote   # the record for one entry: baseline, how it was read, advisories, last releases
 npx smallprint show npm/@modelcontextprotocol/server-filesystem   # a real one: the reference filesystem server's 2026.7.10 release changed what one tool tells the agent (read_media_file now returns any file, not only images and audio); the record grades it medium
 npx smallprint check --locked --sarif smallprint.sarif   # the lock check, plus a SARIF log for a code-scanning upload
-npx smallprint@1.6.0 version --check   # is a newer version published? one request to npm and nothing else; plain --version asks nothing
+npx smallprint@1.6.1 version --check   # is a newer version published? one request to npm and nothing else; plain --version asks nothing
 npx smallprint watch -- npx -y @modelcontextprotocol/server-filesystem ~/projects   # run a server through a watcher that warns when its tools change and never stops a call
 npx smallprint scan-chats            # look for keys and passwords in your agents' conversation logs on this machine; asks first, sends nothing
 ANTHROPIC_API_KEY=... npx smallprint cost --local   # what each MCP server's tool definitions cost a model on every request, counted with your own key; nothing goes to smallprint.dev
@@ -34,7 +34,7 @@ In VS Code or Cursor, the Small Print extension (`smallprint.smallprint-vscode`,
 
 New to MCP servers and agent skills? https://smallprint.dev/guide is a step-by-step guide in plain words, and https://smallprint.dev/learn explains the basics in three levels, from what a terminal is to how to tell when an MCP server changes.
 
-Small Print is not only a lookup: pin what you run and it emails you in the next daily brief after a change to any of it is graded high or critical, or a high or critical advisory names it, with the change and its grade. Choose everything in settings to hear about every change. Signing up is the question at the end of `check`: type your email, and a new account gets what was found pinned; the emailed link opens a page where one button turns the daily brief on. An account needs only an email address, and the emailed link is the login. `sync` needs a token from your settings page. New accounts get 30 days of Pro, no credit card required. What each plan includes, and the prices, are at https://smallprint.dev/pricing. The full guide with sample output is at https://smallprint.dev/cli.
+Small Print is not only a lookup: pin what you run and it emails you in the next daily brief after a change to any of it is graded high or critical, or a high or critical advisory names it, with the change and its grade. Choose everything in settings to hear about every change. Signing up is the question at the end of `check`: type your email, and a new account gets what was found pinned; the emailed link opens a page where one button turns the daily brief on. An account needs only an email address, and the emailed link is the login. `sync` needs a token from your settings page. An account is free: there are no paid plans, no trial and no credit card. What an account gets is at https://smallprint.dev/pricing. The full guide with sample output is at https://smallprint.dev/cli.
 
 What leaves your machine, in short: `check` sends the names, versions and hosts of the servers and skills it found and hashes of skill files; `sync` adds, for each instruction file, a kind label and hashes of its path and contents, and for a JSON file the name of each top-level part with a hash of it, plus the machine label and the names of any agent firewalls present. Plaintext secrets and world-readable config files are reported on your machine only. With `--no-upload` nothing is sent; combined with `--live` it compares nothing, because the live check has to ask smallprint.dev. What each command sends, and when, is listed on the privacy page: https://smallprint.dev/legal/privacy.
 
@@ -76,7 +76,7 @@ With [pre-commit](https://pre-commit.com), the same check runs before every comm
 ```yaml
 repos:
   - repo: https://github.com/gostanos/smallprint-action
-    rev: v1.19
+    rev: v1.20
     hooks:
       - id: smallprint-locked   # runs smallprint check --locked; the commit stops when anything differs from the lock
       - id: smallprint-lock     # only when you ask: pre-commit run smallprint-lock --hook-stage manual

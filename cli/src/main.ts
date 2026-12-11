@@ -78,7 +78,7 @@ const base = (opt("base") ?? (systemMode ? undefined : process.env.SMALLPRINT_BA
   }
 }
 
-const VERSION = "1.6.0";
+const VERSION = "1.6.1";
 const TIMEOUT = () => AbortSignal.timeout(20_000);
 /**
  * The one command for level four. sudo's own environment reset drops NODE_OPTIONS and every other variable an agent
@@ -658,7 +658,7 @@ async function offerBrief(payload: ReturnType<typeof toUpload>): Promise<number>
       console.log(`\nThis machine signed up as ${state.signedUp}. Pin changes with sync; run with --email to sign up another address.`);
       return 0;
     }
-    email = (await ask("\nWatch these in the daily brief? Type your email to start. New accounts get 30 days of Pro, no credit card required. Your address is sent with the list above, this computer's name and your time zone. Enter to skip (--no-signup silences this): ")).trim();
+    email = (await ask("\nWatch these in the daily brief? Type your email to start. An account is free and needs no credit card. Your address is sent with the list above, this computer's name and your time zone. Enter to skip (--no-signup silences this): ")).trim();
     if (!email) return 0;
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

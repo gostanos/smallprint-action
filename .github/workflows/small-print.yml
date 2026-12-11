@@ -17,4 +17,4 @@ jobs:
           node-version: 22
       - name: Compare the plugin's configuration with its lock
         working-directory: plugin
-        run: npx -y smallprint@1.6.0 check --locked --no-upload --no-signup
+        run: npx -y smallprint@1.6.1 check --locked --no-upload --no-signup
