@@ -1,4 +1,6 @@
 # smallprint-mcp
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gostanos-smallprint-action-05f69822/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gostanos-smallprint-action-05f69822)
+
 
 [Small Print](https://smallprint.dev) as an MCP server: four read-only tools over the public record of the tool descriptions, schemas and instructions of MCP servers, agent skills and plugins: the versions Small Print has read, the changes between them with the rule behind each grade, and the public advisories that name them.
 
